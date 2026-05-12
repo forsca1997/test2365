@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>古窑 · 陶韵天成</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: #2e1e0f;
+      background-image: radial-gradient(circle at 20% 30%, #4a3822 5%, #1f1407 90%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Noto Serif SC', '华文楷体', 'KaiTi', '楷体', '仿宋', 'STFangsong', serif;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .paper-scroll {
+      background: #fbf3e0;
+      background-image: linear-gradient(0deg, rgba(180, 140, 100, 0.15) 0%, rgba(240, 220, 180, 0.35) 100%);
+      border: 8px double #6b4f32;
+      border-radius: 56px 56px 48px 48px;
+      box-shadow: 0 30px 55px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(200, 160, 100, 0.4);
+      padding: 22px 30px 35px;
+      max-width: 860px;
+      width: fit-content;
+      margin: auto;
+      position: relative;
+      backdrop-filter: blur(2px);
+    }
+
+    .chinese-seal {
+      text-align: right;
+      font-size: 1.15rem;
+      color: #9e2f1f;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin-top: -12px;
+      padding-right: 12px;
+      text-shadow: 1px 1px 0 #dbb45c;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: #4b2e1a;
+      margin-bottom: 8px;
+      letter-spacing: 12px;
+      text-shadow: 2px 2px 0 #e7c68b;
+      border-bottom: 2px dashed #b28b5b;
+      padding-bottom: 12px;
+    }
+
+    .kiln-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: 60px 60px 35px 35px;
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(255, 100, 30, 0.5);
+      background: #4d3721;
+      background: linear-gradient(145deg, #5e4329 0%, #362713 100%);
+      width: 100%;
+      height: auto;
+      border: 4px solid #aa7c52;
+      cursor: pointer;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      margin-top: 28px;
+      padding: 14px 28px;
+      background: rgba(200, 165, 110, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 70px;
+      border: 2px solid #b4915c;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .action-btn {
+      background: #e7cfaa;
+      border: 3px solid #8b5a2b;
+      padding: 8px 28px;
+      font-family: 'Noto Serif SC', 'KaiTi', serif;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #4d2f14;
+      border-radius: 48px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 0 #7b4a28;
+      backdrop-filter: blur(4px);
+      letter-spacing: 2px;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7b4a28;
+    }
+
+    .kiln-ps {
+      text-align: center;
+      font-size: 0.85rem;
+      margin-top: 18px;
+      color: #b48c54;
+      text-shadow: 0 1px 0 #faf0da;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 650px) {
+      .paper-scroll {
+        padding: 18px 18px 25px;
+      }
+      .controls-panel {
+        gap: 16px;
+        padding: 12px 18px;
+      }
+      .action-btn {
+        padding: 5px 18px;
+        font-size: 1rem;
+      }
+      h1 {
+        font-size: 2rem;
+        letter-spacing: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="paper-scroll">
+  <div class="chinese-seal">⚱️ 窑火凝器 · 陶韵天成</div>
+  <h1>古窑</h1>
+
+  <div class="kiln-container">
+    <canvas id="kilnCanvas" width="600" height="420" aria-label="古窑烟孔实验：凿孔通风则烈焰纯青，烟孔微烟；塞孔闭气则火焰渐熄，黑烟蔽窑"></canvas>
+
+    <div class="controls-panel">
+      <button id="openVentBtn" class="action-btn">凿三孔以出烟</button>
+      <button id="closeVentBtn" class="action-btn">泥固塞其孔</button>
+    </div>
+    <div class="kiln-ps">🔥 凿孔通风，火路大炽，烟孔微烟 · 塞孔闭气，焰微烟漫，烟孔无烟，渐归寂灭</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const canvas = document.getElementById('kilnCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 核心状态
+    let ventsOpen = true;               // 凿孔状态
+    let flameExtinguishFactor = 1.0;    // 塞孔后火焰衰减因子
+    let animationStarted = false;       // 初始无动画
+    
+    // 粒子系统
+    let flameParticles = [];
+    let smokeParticles = [];
+    let sparkParticles = [];
+
+    const CANVAS_W = 600;
+    const CANVAS_H = 420;
+
+    // 窑体几何 (无窑门)
+    const fireboxPos = { x: 170, y: 315, w: 85, h: 52 };
+    const chimneyPos = { x: 435, y: 155, w: 38, h: 65 };
+    
+    // 陶罐位置 (窑之中心)
+    const potteryPos = { x: 260, y: 228, w: 80, h: 96 };
+
+    // --------------------- 燃烧逻辑 -----------------------------
+    function getCombustionIntensity() {
+      if (!animationStarted) return 0;
+      if (ventsOpen) return 1.0;
+      else return Math.max(0, Math.min(0.45, 0.28 * flameExtinguishFactor));
+    }
+
+    function getOxygenRich() {
+      if (!animationStarted) return 0;
+      if (ventsOpen) return 0.96;
+      else return 0.18 * flameExtinguishFactor;
+    }
+
+    function shouldGenerateHeavySmoke() {
+      if (!animationStarted) return false;
+      if (ventsOpen) return false;
+      return (flameExtinguishFactor > 0.04);
+    }
+    
+    function shouldGenerateVentLightSmoke() {
+      if (!animationStarted) return false;
+      return (ventsOpen && getCombustionIntensity() > 0.85);
+    }
+    
+    // --------------------- 粒子生成 ---------------------
+    function createFlame(baseX, baseY) {
+      const oxygen = getOxygenRich();
+      let hue, sat, light;
+      if (oxygen > 0.7) {
+        hue = 28 + Math.random() * 12;
+        sat = 88 + Math.random() * 10;
+        light = 65 + Math.random() * 28;
+      } else if (oxygen > 0.3) {
+        hue = 20 + Math.random() * 20;
+        sat = 80 + Math.random() * 18;
+        light = 48 + Math.random() * 22;
+      } else {
+        hue = 8 + Math.random() * 20;
+        sat = 70 + Math.random() * 22;
+        light = 34 + Math.random() * 18;
+      }
+      return {
+        x: baseX + (Math.random() - 0.5) * 44,
+        y: baseY - Math.random() * 22,
+        vx: (Math.random() - 0.5) * 1.0 + (Math.random() - 0.5) * 0.3,
+        vy: -Math.random() * 2.8 - 1.3,
+        life: 0.7 + Math.random() * 0.9,
+        maxLife: 0.95 + Math.random() * 0.85,
+        size: 4 + Math.random() * 11,
+        alpha: 0.8 + Math.random() * 0.25,
+        color: `hsl(${hue}, ${sat}%, ${light}%)`,
+      };
+    }
+
+    function createHeavySmoke(baseX, baseY) {
+      let xPos = baseX + (Math.random() - 0.5) * 48;
+      let yPos = baseY - Math.random() * 20;
+      return {
+        x: xPos,
+        y: yPos,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -Math.random() * 1.9 - 0.7,
+        life: 1.3 + Math.random() * 1.8,
+        maxLife: 1.7 + Math.random() * 2.0,
+        size: 7 + Math.random() * 18,
+        alpha: 0.65 + Math.random() * 0.35,
+        color: `rgba(28, 18, 10, ${0.75 + Math.random() * 0.25})`,
+      };
+    }
+    
+    function createVentSmoke(x, y) {
+      return {
+        x: x + (Math.random() - 0.5) * 8,
+        y: y - 2 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 1.1 - 0.5,
+        life: 0.9 + Math.random() * 1.1,
+        maxLife: 1.2 + Math.random() * 1.0,
+        size: 3 + Math.random() * 8,
+        alpha: 0.4 + Math.random() * 0.35,
+        color: `rgba(180, 160, 130, ${0.5 + Math.random() * 0.3})`,
+      };
+    }
+
+    function createSpark(baseX, baseY) {
+      return {
+        x: baseX + (Math.random() - 0.5) * 52,
+        y: baseY - Math.random() * 20,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: -Math.random() * 3.3 - 1.2,
+        life: 0.45 + Math.random() * 0.75,
+        maxLife: 0.7 + Math.random() * 0.9,
+        size: 1.8 + Math.random() * 4.5,
+        alpha: 0.9,
+        color: `hsl(${32 + Math.random() * 35}, 95%, 65%)`,
+      };
+    }
+
+    // --------------------- 绘制双耳陶罐 ---------------------
+    function drawPottery() {
+      ctx.save();
+      ctx.shadowBlur = 0;
+      
+      let baseColor = '#b8693c';
+      let lightColor = '#cf8a5a';
+      let darkColor = '#9a4e2a';
+      let rimColor = '#c97a48';
+      
+      // 底足
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x + potteryPos.w/2, potteryPos.y + potteryPos.h - 10, 38, 14, 0, 0, Math.PI*2);
+      ctx.fillStyle = darkColor;
+      ctx.fill();
+      
+      // 罐身
+      let grad = ctx.createLinearGradient(potteryPos.x+12, potteryPos.y, potteryPos.x+potteryPos.w-12, potteryPos.y+potteryPos.h);
+      grad.addColorStop(0, lightColor);
+      grad.addColorStop(1, baseColor);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(potteryPos.x+18, potteryPos.y+10);
+      ctx.quadraticCurveTo(potteryPos.x+potteryPos.w/2, potteryPos.y-6, potteryPos.x+potteryPos.w-18, potteryPos.y+10);
+      ctx.lineTo(potteryPos.x+potteryPos.w-22, potteryPos.y+potteryPos.h-18);
+      ctx.quadraticCurveTo(potteryPos.x+potteryPos.w/2, potteryPos.y+potteryPos.h+2, potteryPos.x+22, potteryPos.y+potteryPos.h-18);
+      ctx.closePath();
+      ctx.fill();
+      
+      // 罐口
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x+potteryPos.w/2, potteryPos.y+4, 34, 10, 0, 0, Math.PI*2);
+      ctx.fillStyle = rimColor;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x+potteryPos.w/2, potteryPos.y+2, 26, 7, 0, 0, Math.PI*2);
+      ctx.fillStyle = darkColor;
+      ctx.fill();
+      
+      // 左耳
+      ctx.fillStyle = '#b55e36';
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x+4, potteryPos.y+46, 14, 10, -0.35, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x-2, potteryPos.y+46, 7, 8, -0.2, 0, Math.PI*2);
+      ctx.fillStyle = lightColor;
+      ctx.fill();
+      
+      // 右耳
+      ctx.fillStyle = '#b55e36';
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x+potteryPos.w-4, potteryPos.y+46, 14, 10, 0.35, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(potteryPos.x+potteryPos.w+2, potteryPos.y+46, 7, 8, 0.2, 0, Math.PI*2);
+      ctx.fillStyle = lightColor;
+      ctx.fill();
+      
+      // 弦纹
+      ctx.beginPath();
+      ctx.strokeStyle = darkColor;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 2; i++) {
+        let yOff = potteryPos.y + 62 + i * 16;
+        ctx.beginPath();
+        ctx.ellipse(potteryPos.x+potteryPos.w/2, yOff, 32, 7, 0, 0, Math.PI*2);
+        ctx.stroke();
+      }
+      
+      ctx.restore();
+    }
+    
+    // --------------------- 状态重置 ---------------------
+    function resetToInitialState() {
+      ventsOpen = true;
+      flameExtinguishFactor = 1.0;
+      flameParticles = [];
+      smokeParticles = [];
+      sparkParticles = [];
+      
+      if (animationStarted) {
+        const flameCenterX = fireboxPos.x + fireboxPos.w/2 + 5;
+        const flameBaseY = fireboxPos.y + 12;
+        for (let i = 0; i < 48; i++) {
+          flameParticles.push(createFlame(flameCenterX, flameBaseY));
+        }
+        for (let i = 0; i < 10; i++) {
+          sparkParticles.push(createSpark(flameCenterX, flameBaseY + 5));
+        }
+      }
+    }
+
+    function setVentsOpen() {
+      if (!animationStarted) {
+        animationStarted = true;
+        resetToInitialState();
+      } else {
+        ventsOpen = true;
+        flameExtinguishFactor = 1.0;
+        for (let i = 0; i < smokeParticles.length; i++) {
+          smokeParticles[i].life = 0.05;
+        }
+        const flameCenterX = fireboxPos.x + fireboxPos.w/2 + 5;
+        const flameBaseY = fireboxPos.y + 12;
+        for (let i = 0; i < 40; i++) {
+          flameParticles.push(createFlame(flameCenterX, flameBaseY));
+        }
+      }
+    }
+    
+    function setVentsClosed() {
+      if (!animationStarted) {
+        animationStarted = true;
+        resetToInitialState();
+        ventsOpen = false;
+        flameExtinguishFactor = 1.0;
+        const flameCenterX = fireboxPos.x + fireboxPos.w/2 + 5;
+        const flameBaseY = fireboxPos.y + 12;
+        for (let i = 0; i < 28; i++) {
+          smokeParticles.push(createHeavySmoke(flameCenterX, flameBaseY));
+        }
+      } else {
+        ventsOpen = false;
+        flameExtinguishFactor = 1.0;
+        const flameCenterX = fireboxPos.x + fireboxPos.w/2 + 5;
+        const flameBaseY = fireboxPos.y + 12;
+        for (let i = 0; i < 28; i++) {
+          smokeParticles.push(createHeavySmoke(flameCenterX, flameBaseY));
+        }
+      }
+    }
+    
+    function updateExtinguishFactor() {
+      if (!animationStarted) return;
+      if (!ventsOpen) {
+        if (flameExtinguishFactor > 0) {
+          flameExtinguishFactor -= 0.0075;
+          if (flameExtinguishFactor < 0) flameExtinguishFactor = 0;
+        }
+      } else {
+        flameExtinguishFactor = 1.0;
+      }
+    }
+    
+    // --------------------- 粒子更新 -------------------------
+    function updateParticles() {
+      if (!animationStarted) return;
+      
+      const heavySmokeActive = shouldGenerateHeavySmoke();
+      const ventLightSmokeActive = shouldGenerateVentLightSmoke();
+      
+      // 火焰更新
+      for (let i = flameParticles.length - 1; i >= 0; i--) {
+        let p = flameParticles[i];
+        p.life -= 0.016;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.019;
+        if (p.life <= 0 || p.y < 85 || p.x < 100 || p.x > 540) {
+          flameParticles.splice(i, 1);
+        }
+      }
+
+      // 烟雾更新
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        let p = smokeParticles[i];
+        p.life -= 0.014;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy -= 0.013;
+        p.vx += (Math.random() - 0.5) * 0.07;
+        if (ventsOpen) p.life -= 0.022;
+        if (p.life <= 0 || p.y < 70 || p.x < 70 || p.x > 580) {
+          smokeParticles.splice(i, 1);
+        }
+      }
+
+      // 火星更新
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        let p = sparkParticles[i];
+        p.life -= 0.02;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        if (p.life <= 0 || p.y > 410) sparkParticles.splice(i, 1);
+      }
+
+      const flameCenterX = fireboxPos.x + fireboxPos.w/2 + 5;
+      const flameBaseY = fireboxPos.y + 12;
+      
+      if (ventsOpen) {
+        let flameGenCount = 7;
+        for (let i = 0; i < flameGenCount; i++) {
+          if (Math.random() < 0.94) {
+            flameParticles.push(createFlame(flameCenterX, flameBaseY));
+          }
+        }
+        if (Math.random() < 0.55) sparkParticles.push(createSpark(flameCenterX, flameBaseY + 5));
+        if (Math.random() < 0.4) {
+          let brightCore = createFlame(flameCenterX, flameBaseY - 6);
+          brightCore.color = `hsl(48, 98%, 72%)`;
+          brightCore.size += 1.8;
+          flameParticles.push(brightCore);
+        }
+        
+        if (ventLightSmokeActive) {
+          for (let holeIdx = 0; holeIdx < 3; holeIdx++) {
+            if (Math.random() < 0.5) {
+              let holeX = chimneyPos.x + 8 + holeIdx * 10;
+              let holeY = chimneyPos.y - 4;
+              smokeParticles.push(createVentSmoke(holeX, holeY));
+            }
+          }
+        }
+      } 
+      else {
+        let currentIntensity = getCombustionIntensity();
+        if (currentIntensity > 0.03) {
+          let weakCount = Math.floor(1.3 + currentIntensity * 2.5);
+          for (let i = 0; i < weakCount; i++) {
+            if (Math.random() < 0.65) {
+              let weakFlame = createFlame(flameCenterX, flameBaseY);
+              weakFlame.color = `hsl(${10 + Math.random() * 24}, 76%, 38%)`;
+              weakFlame.size = weakFlame.size * 0.7;
+              flameParticles.push(weakFlame);
+            }
+          }
+        }
+        
+        if (heavySmokeActive) {
+          let smokeFromFirebox = 6.3;
+          for (let i = 0; i < smokeFromFirebox; i++) {
+            if (Math.random() < 0.9) {
+              smokeParticles.push(createHeavySmoke(flameCenterX, flameBaseY));
+            }
+          }
+          // 从火膛周围额外冒烟
+          if (Math.random() < 0.4) {
+            let extraX = flameCenterX + (Math.random() - 0.5) * 60;
+            let extraY = flameBaseY + Math.random() * 20;
+            smokeParticles.push(createHeavySmoke(extraX, extraY));
+          }
+        }
+        if (currentIntensity > 0.05 && Math.random() < 0.28) {
+          sparkParticles.push(createSpark(flameCenterX, flameBaseY+3));
+        }
+      }
+      
+      if (flameParticles.length > 280) flameParticles = flameParticles.slice(-240);
+      if (smokeParticles.length > 260) smokeParticles = smokeParticles.slice(-210);
+      if (sparkParticles.length > 160) sparkParticles = sparkParticles.slice(-130);
+    }
+    
+    // --------------------- 绘制窑体 (无窑门) ---------------------
+    function drawKilnStructure() {
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.save();
+      ctx.shadowBlur = 0;
+      
+      // 窑体陶土背景
+      ctx.fillStyle = '#4a3822';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      for (let i = 0; i < 45; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 18, 0);
+        ctx.lineTo(i * 18 - 16, CANVAS_H);
+        ctx.strokeStyle = '#6b5633';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      for (let i = 0; i < 28; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, i * 18);
+        ctx.lineTo(CANVAS_W, i * 18 - 12);
+        ctx.strokeStyle = '#5f4a2e';
+        ctx.stroke();
+      }
+      
+      // 主窑体基座
+      ctx.fillStyle = '#8b6946';
+      ctx.beginPath();
+      ctx.moveTo(140, 275);
+      ctx.lineTo(470, 275);
+      ctx.lineTo(480, 370);
+      ctx.lineTo(130, 370);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#4d311a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      
+      // 拱形窑顶
+      ctx.beginPath();
+      ctx.ellipse(305, 245, 155, 78, 0, 0, Math.PI*2);
+      ctx.fillStyle = '#9b7a55';
+      ctx.fill();
+      ctx.strokeStyle = '#5a3b1e';
+      ctx.stroke();
+      
+      // 横向窑纹
+      ctx.strokeStyle = '#5f4229';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 7; i++) {
+        let y = 250 + i*17;
+        ctx.beginPath();
+        ctx.moveTo(168, y);
+        ctx.lineTo(442, y);
+        ctx.stroke();
+      }
+      
+      // 火膛
+      ctx.fillStyle = '#1f1409';
+      ctx.fillRect(fireboxPos.x, fireboxPos.y, fireboxPos.w, fireboxPos.h);
+      ctx.strokeStyle = '#bd692e';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(fireboxPos.x, fireboxPos.y, fireboxPos.w, fireboxPos.h);
+      ctx.fillStyle = '#5c3f23';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(fireboxPos.x + 10 + i * 22, fireboxPos.y + 12, 12, 28);
+      }
+      
+      // 烟囱
+      ctx.fillStyle = '#6f5234';
+      ctx.fillRect(chimneyPos.x, chimneyPos.y, chimneyPos.w, chimneyPos.h);
+      ctx.strokeStyle = '#382812';
+      ctx.strokeRect(chimneyPos.x, chimneyPos.y, chimneyPos.w, chimneyPos.h);
+      
+      // 三个烟孔
+      for (let i = 0; i < 3; i++) {
+        let xOff = chimneyPos.x + 8 + i * 10;
+        let yOff = chimneyPos.y - 4;
+        ctx.beginPath();
+        ctx.arc(xOff, yOff, 5.5, 0, Math.PI*2);
+        ctx.fillStyle = ventsOpen ? '#dbbc87' : '#4d3a28';
+        ctx.fill();
+        ctx.strokeStyle = '#2c2418';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        if (ventsOpen) {
+          ctx.fillStyle = '#eecd9e';
+          ctx.beginPath();
+          ctx.arc(xOff - 1, yOff - 1, 2.4, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      
+      // 古窑刻字
+      ctx.font = 'italic 20px "KaiTi", "楷体"';
+      ctx.fillStyle = '#efd7af';
+      ctx.fillText('窑', 520, 195);
+      ctx.restore();
+    }
+    
+    // 绘制粒子 (无阴影)
+    function drawParticles() {
+      if (!animationStarted) return;
+      for (let p of smokeParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha * (p.life / p.maxLife) * 0.92;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size * 0.75, p.size * 0.85, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(45, 30, 18, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(p.x - 1.5, p.y - 1, p.size * 0.9, p.size * 0.9, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      
+      for (let p of flameParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha * (p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.7, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#ffefb0';
+        ctx.beginPath();
+        ctx.arc(p.x - 1, p.y - 1, p.size * 0.35, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+      }
+      
+      for (let p of sparkParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha * (p.life / p.maxLife) * 0.9;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    
+    function render() {
+      drawKilnStructure();
+      drawPottery();
+      drawParticles();
+    }
+    
+    // 动画
+    let animFrameId = null;
+    function startAnimation() {
+      if (animFrameId) return;
+      function animateLoop() {
+        updateExtinguishFactor();
+        updateParticles();
+        render();
+        animFrameId = requestAnimationFrame(animateLoop);
+      }
+      animateLoop();
+    }
+    
+    const openBtn = document.getElementById('openVentBtn');
+    const closeBtn = document.getElementById('closeVentBtn');
+    
+    openBtn.addEventListener('click', () => {
+      if (!animationStarted) startAnimation();
+      setVentsOpen();
+    });
+    
+    closeBtn.addEventListener('click', () => {
+      if (!animationStarted) startAnimation();
+      setVentsClosed();
+    });
+    
+    render();
+  })();
+</script>
+</body>
+</html>
